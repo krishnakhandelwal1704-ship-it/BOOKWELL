@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install API dependencies
+        run: npm --prefix apps/api ci || npm --prefix apps/api install
+      - name: Typecheck API
+        run: npm --prefix apps/api run typecheck
+      - name: Install Web dependencies
+        run: npm --prefix apps/web ci || npm --prefix apps/web install
+      - name: Typecheck Web
+        run: npm --prefix apps/web exec -- tsc --noEmit

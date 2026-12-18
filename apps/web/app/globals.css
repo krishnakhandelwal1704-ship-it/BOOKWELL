@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #FFFFFF;
+  --color-surface: #F8F9FA;
+  --color-ink: #111827;
+  --color-muted-ink: #6B7280;
+  --color-sage: #3E6B52;
+  --color-sage-hover: #2E523E;
+  --color-sage-soft: #EDF3EF;
+  --color-border-subtle: #E5E7EB;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@keyframes bwFloatSlow {
+  0%, 100% {
+    transform: translateY(-50%) translateX(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(calc(-50% - 16px)) translateX(-10px) rotate(2.5deg);
+  }
+}
+
+@keyframes bwDriftGrid {
+  0% {
+    background-position: 0px 0px, 0px 0px;
+  }
+  100% {
+    background-position: 64px 64px, 64px 64px;
+  }
+}
+
+@keyframes bwBurstRoll {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) rotate(-8deg) scale(0.84);
+    filter: blur(4px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-4px) rotate(2deg) scale(1.04);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) rotate(0deg) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.bw-animate-float {
+  animation: bwFloatSlow 8s ease-in-out infinite;
+}
+
+.bw-animate-grid {
+  animation: bwDriftGrid 18s linear infinite;
+}
+
+.bw-animate-burst-roll {
+  animation: bwBurstRoll 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bw-animate-burst-roll-delay {
+  animation: bwBurstRoll 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+@keyframes bwHeroEnterPrimary {
+  0% {
+    opacity: 0;
+    transform: translate3d(72px, 28px, 0) rotate(-7deg) scale(0.86);
+    filter: blur(6px);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(-6px, -4px, 0) rotate(2deg) scale(1.03);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes bwHeroEnterSecondary {
+  0% {
+    opacity: 0;
+    transform: translate3d(96px, 34px, 0) rotate(-9deg) scale(0.84);
+    filter: blur(6px);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(-4px, -2px, 0) rotate(1.5deg) scale(1.02);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes bwSubEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(48px, 18px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.bw-enter-welcome {
+  animation: bwHeroEnterPrimary 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  will-change: transform, opacity, filter;
+}
+
+.bw-enter-brand {
+  animation: bwHeroEnterSecondary 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+  will-change: transform, opacity, filter;
+}
+
+.bw-enter-sub {
+  animation: bwSubEnter 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+  will-change: transform, opacity;
+}
+
+@keyframes bwLoginBurstRoll {
+  0% {
+    opacity: 0;
+    transform: translate3d(84px, 32px, 0) rotate(-11deg) scale(0.78);
+    filter: blur(8px);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(-8px, -5px, 0) rotate(3deg) scale(1.05);
+    filter: blur(0px);
+  }
+  80% {
+    transform: translate3d(3px, 2px, 0) rotate(-1deg) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes bwSubBurstIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(56px, 20px, 0) rotate(-3deg) scale(0.92);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.bw-login-burst-1 {
+  animation: bwLoginBurstRoll 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+  will-change: transform, opacity, filter;
+}
+
+.bw-login-burst-2 {
+  animation: bwLoginBurstRoll 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  will-change: transform, opacity, filter;
+}
+
+.bw-login-sub-in {
+  animation: bwSubBurstIn 1s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
+  will-change: transform, opacity, filter;
+}

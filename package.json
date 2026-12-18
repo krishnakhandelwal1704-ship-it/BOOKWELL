@@ -1,0 +1,10 @@
+{
+  "name": "bookwell-monorepo",
+  "private": true,
+  "scripts": {
+    "dev:api": "npm --prefix apps/api run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "typecheck": "npm --prefix apps/api run typecheck && npm --prefix apps/web run exec -- tsc --noEmit",
+    "lint": "npm --prefix apps/api run lint && npm --prefix apps/web run lint"
+  }
+}
