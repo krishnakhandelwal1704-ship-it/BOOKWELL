@@ -1,5 +1,3 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-
 export interface TenantHeaders {
   userId?: string;
   businessId?: string;
@@ -17,7 +15,7 @@ export async function bookwellApi<T>(
   if (tenant?.userId) mergedHeaders.set("x-user-id", tenant.userId);
   if (tenant?.businessId) mergedHeaders.set("x-business-id", tenant.businessId);
 
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(path, {
     ...rest,
     headers: mergedHeaders,
     cache: "no-store",
@@ -32,10 +30,12 @@ export async function bookwellApi<T>(
 
 export const publicBookingApi = {
   getBusinessInfo: (slug: string) =>
-    bookwellApi<{ business: unknown; services: unknown[] }>(`/api/v1/public/${slug}/info`),
+    bookwellApi<{ business: unknown; services: unknown[] }>(
+      `/api/v1/public/${encodeURIComponent(slug)}/info`
+    ),
   getSlots: (slug: string, params: { date: string; serviceId: string }) =>
     bookwellApi<{ slots: Array<{ startsAt: string; endsAt: string; staffUserId: string }> }>(
-      `/api/v1/public/${slug}/slots?date=${encodeURIComponent(params.date)}&serviceId=${encodeURIComponent(params.serviceId)}`
+      `/api/v1/public/${encodeURIComponent(slug)}/slots?date=${encodeURIComponent(params.date)}&serviceId=${encodeURIComponent(params.serviceId)}`
     ),
   holdBooking: (
     slug: string,
@@ -48,8 +48,11 @@ export const publicBookingApi = {
       customerPhone?: string;
     }
   ) =>
-    bookwellApi<{ booking: unknown }>(`/api/v1/public/${slug}/bookings/hold`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    bookwellApi<{ booking: unknown }>(
+      `/api/v1/public/${encodeURIComponent(slug)}/bookings/hold`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
 };

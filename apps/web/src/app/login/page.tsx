@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 interface StaffRecord {
   id: string;
@@ -186,8 +186,6 @@ export default function LoginPage() {
   const { loginAs, switchBusiness, registeredBusinesses, staff, staffInvites } = useBookwell();
 
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
 
   const findMatchedBusiness = (normalizedEmail: string) => {
     return (registeredBusinesses || []).find((item) => {
@@ -213,8 +211,8 @@ export default function LoginPage() {
       }
     } catch {}
     loginAs("customer");
-    toast.success("Signed in to Customer Portal");
-    window.location.assign("/customer");
+    toast.info("Continuing in demo mode to Customer Portal");
+    router.push("/customer");
   };
 
   const handleOAuthLogin = (provider: "Google" | "Microsoft") => {
@@ -226,8 +224,8 @@ export default function LoginPage() {
           switchBusiness(ownerBusiness.slug);
         }
         loginAs("owner");
-        toast.success(`Signed in to ${ownerBusiness.name || ownerBusiness.slug} Owner Dashboard`);
-        window.location.assign("/owner");
+        toast.info(`Continuing in demo mode to ${ownerBusiness.name || ownerBusiness.slug}`);
+        router.push("/owner");
         return;
       }
     }
@@ -246,8 +244,8 @@ export default function LoginPage() {
         switchBusiness(ownerBusiness.slug);
       }
       loginAs("owner");
-      toast.success(`Signed in to ${ownerBusiness.name || ownerBusiness.slug} Owner Dashboard`);
-      window.location.assign("/owner");
+      toast.info(`Continuing in demo mode to ${ownerBusiness.name || ownerBusiness.slug}`);
+      router.push("/owner");
       return;
     }
 
@@ -256,8 +254,8 @@ export default function LoginPage() {
     );
     if (matchedStaff) {
       loginAs("staff", matchedStaff.id);
-      toast.success(`Signed in to Staff Workspace (${matchedStaff.name || "Staff"})`);
-      window.location.assign("/staff");
+      toast.info(`Continuing in demo mode to Staff Workspace (${matchedStaff.name || "Staff"})`);
+      router.push("/staff");
       return;
     }
 
@@ -267,8 +265,8 @@ export default function LoginPage() {
     );
     if (matchedInvite) {
       loginAs("staff", undefined);
-      toast.success("Signed in to Staff Portal");
-      window.location.assign("/staff");
+      toast.info("Continuing in demo mode to Staff Portal");
+      router.push("/staff");
       return;
     }
 
@@ -295,7 +293,7 @@ export default function LoginPage() {
             <div className="mb-5">
               <h1 className="text-xl font-bold tracking-tight text-[#111827]">Sign in</h1>
               <p className="mt-1 text-xs text-[#6B7280]">
-                Enter your credentials to access your studio
+                Demo access only. Passwords and third-party accounts are not verified.
               </p>
             </div>
 
@@ -306,7 +304,7 @@ export default function LoginPage() {
                 className="h-10 px-3 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-medium flex items-center justify-center gap-2 transition"
               >
                 <span className="font-bold text-[#60A5FA]">G</span>
-                <span>Sign in with Google</span>
+                <span>Continue with Google demo</span>
               </button>
               <button
                 type="button"
@@ -319,7 +317,7 @@ export default function LoginPage() {
                   <span className="bg-[#00A4EF]" />
                   <span className="bg-[#FFB900]" />
                 </span>
-                <span>Sign in with Microsoft</span>
+                <span>Continue with Microsoft demo</span>
               </button>
             </div>
 
@@ -345,45 +343,11 @@ export default function LoginPage() {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password" className="text-xs font-medium text-[#374151]">
-                    Password
-                  </Label>
-                  <button
-                    type="button"
-                    onClick={() => toast.info("Contact your workspace admin to reset password.")}
-                    className="text-[11px] text-[#6B7280] hover:text-[#111827]"
-                  >
-                    Forgot?
-                  </button>
-                </div>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    required
-                    placeholder="••••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="h-10 pr-10 text-sm"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#111827]"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-
               <Button
                 type="submit"
                 className="w-full h-10 text-sm font-medium bg-[#111827] hover:bg-[#1F2937] text-white"
               >
-                Continue
+                Continue to demo
               </Button>
             </form>
 
