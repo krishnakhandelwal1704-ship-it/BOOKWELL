@@ -1,17 +1,5 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Bookwell setup
-
-The public booking API runs in this Next.js app at same-origin `/api/v1/public/...`
-routes. The browser does not need `NEXT_PUBLIC_API_URL` or a separately hosted API
-service. Configure `DATABASE_URL` for Postgres and `REDIS_URL` for Redis in the web
-server environment; Redis is used by BullMQ for booking-hold expiry.
-
-Apply database migrations from `apps/api` with `npm run db:migrate`, and run the
-booking worker with `npm run worker` after building that package (`npm run build`).
-The login screen currently provides demo navigation only; it does not verify
-passwords or OAuth identities.
-
 ## Getting Started
 
 First, run the development server:

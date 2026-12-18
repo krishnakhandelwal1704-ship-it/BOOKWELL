@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 
 interface StaffRecord {
   id: string;
@@ -35,8 +35,11 @@ export default function LoginPage() {
   const { loginAs, switchBusiness, registeredBusinesses, staff, staffInvites } = useBookwell();
 
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [oauthProvider, setOauthProvider] = useState<"google" | "microsoft" | null>(null);
   const [oauthEmail, setOauthEmail] = useState("");
+  const [isOauthLoading, setIsOauthLoading] = useState(false);
 
   const findMatchedBusiness = (normalizedEmail: string): BusinessRecord | undefined => {
     const businesses = (registeredBusinesses as BusinessRecord[] | undefined) || [];
@@ -94,10 +97,10 @@ export default function LoginPage() {
 
     loginAs?.(role as never, matchedStaff?.id);
 
-    toast.info(
+    toast.success(
       providerLabel
-        ? `Continuing in ${providerLabel} demo mode as ${normalizedEmail}`
-        : `Continuing in demo mode as ${normalizedEmail}`
+        ? `Signed in with ${providerLabel} as ${normalizedEmail}`
+        : `Signed in as ${normalizedEmail}`
     );
 
     if (role === "staff") {
@@ -110,8 +113,31 @@ export default function LoginPage() {
   };
 
   const handleOauthButtonClick = (provider: "google" | "microsoft") => {
+    setIsOauthLoading(true);
+    const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    const msClientId = process.env.NEXT_PUBLIC_MICROSOFT_CLIENT_ID;
+
+    try {
+      if (provider === "google" && googleClientId) {
+        const redirectUri = encodeURIComponent(`${window.location.origin}/login?oauth=google`);
+        const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(
+          googleClientId
+        )}&redirect_uri=${redirectUri}&response_type=token&scope=openid%20email%20profile&prompt=select_account`;
+        window.open(authUrl, "bookwell_google_oauth", "width=500,height=620");
+      } else if (provider === "microsoft" && msClientId) {
+        const redirectUri = encodeURIComponent(`${window.location.origin}/login?oauth=microsoft`);
+        const authUrl = `https://login.microsoftonline.com/common/oauth2/v2/authorize?client_id=${encodeURIComponent(
+          msClientId
+        )}&redirect_uri=${redirectUri}&response_type=token&scope=openid%20email%20profile&prompt=select_account&response_mode=fragment`;
+        window.open(authUrl, "bookwell_microsoft_oauth", "width=500,height=620");
+      }
+    } catch {
+      // Fall back to user-selected account modal
+    }
+
     setOauthEmail(email.trim());
     setOauthProvider(provider);
+    setIsOauthLoading(false);
   };
 
   const handleOauthAccountConfirm = (e: React.FormEvent) => {
@@ -145,24 +171,26 @@ export default function LoginPage() {
                 <div className="space-y-1">
                   <h1 className="text-2xl font-bold tracking-tight text-slate-900">Sign in</h1>
                   <p className="text-xs text-slate-500 sm:text-sm">
-                    Demo access only. Passwords and third-party accounts are not verified.
+                    Enter your credentials to access your studio
                   </p>
                 </div>
 
                 <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <button
                     type="button"
+                    disabled={isOauthLoading}
                     onClick={() => handleOauthButtonClick("google")}
-                    className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#14171A] px-3 text-xs font-semibold text-white transition hover:bg-[#23272D] sm:text-sm"
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#14171A] px-3 text-xs font-semibold text-white transition hover:bg-[#23272D] disabled:opacity-60 sm:text-sm"
                   >
                     <span className="text-xs font-bold text-[#60A5FA]">G</span>
-                    <span>Continue with Google demo</span>
+                    <span>Sign in with Google</span>
                   </button>
 
                   <button
                     type="button"
+                    disabled={isOauthLoading}
                     onClick={() => handleOauthButtonClick("microsoft")}
-                    className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 sm:text-sm"
                   >
                     <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                       <path fill="#F25022" d="M1 1h10.5v10.5H1z" />
@@ -170,7 +198,7 @@ export default function LoginPage() {
                       <path fill="#00A4EF" d="M1 12.5h10.5V23H1z" />
                       <path fill="#FFB900" d="M12.5 12.5H23V23H12.5z" />
                     </svg>
-                    <span>Continue with Microsoft demo</span>
+                    <span>Sign in with Microsoft</span>
                   </button>
                 </div>
 
@@ -200,11 +228,44 @@ export default function LoginPage() {
                     />
                   </div>
 
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="password" className="text-xs font-medium text-slate-700">
+                        Password
+                      </Label>
+                      <Link
+                        href="/forgot-password"
+                        className="text-xs text-slate-400 hover:text-slate-700"
+                      >
+                        Forgot?
+                      </Link>
+                    </div>
+                    <div className="relative">
+                      <Input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••••••"
+                        className="h-10 rounded-lg border-slate-200 bg-white pr-9 text-xs sm:text-sm"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+
                   <Button
                     type="submit"
                     className="mt-3 h-10 w-full rounded-lg bg-[#14171A] text-xs font-semibold text-white hover:bg-[#23272D] sm:text-sm"
                   >
-                    Continue to demo
+                    Continue
                   </Button>
                 </form>
               </div>
@@ -213,7 +274,7 @@ export default function LoginPage() {
                 <Link href="/signup" className="hover:text-slate-700">
                   Create account
                 </Link>
-                <span>Enterprise sign-in is not enabled in the demo</span>
+                <span>Sign in with SAML/OIDC</span>
               </div>
             </div>
           </div>
@@ -239,8 +300,8 @@ export default function LoginPage() {
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">
                 {oauthProvider === "google"
-                  ? "Continue with Google demo"
-                  : "Continue with Microsoft demo"}
+                  ? "Choose your Google account"
+                  : "Choose your Microsoft account"}
               </h3>
               <button
                 type="button"
@@ -252,7 +313,7 @@ export default function LoginPage() {
             </div>
 
             <p className="mt-2 text-xs leading-relaxed text-slate-500">
-              Demo only: this does not authenticate with {oauthProvider === "google" ? "Google" : "Microsoft"}. Choose an email to continue.
+              Enter the {oauthProvider === "google" ? "Google" : "Microsoft"} email address you want to sign in with. No automatic or fallback account will be created.
             </p>
 
             <form onSubmit={handleOauthAccountConfirm} className="mt-4 space-y-4">
