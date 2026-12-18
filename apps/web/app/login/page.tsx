@@ -91,6 +91,9 @@ export default function LoginPage() {
 
     try {
       window.sessionStorage.setItem("bookwell_user_email", normalizedEmail);
+      if (role === "customer") {
+        window.localStorage.setItem("bw_active_customer_email", normalizedEmail);
+      }
     } catch {
       // ignore storage error
     }
@@ -103,13 +106,14 @@ export default function LoginPage() {
         : `Signed in as ${normalizedEmail}`
     );
 
-    if (role === "staff") {
-      router.push("/staff");
-    } else if (role === "owner") {
-      router.push("/owner");
-    } else {
-      router.push("/customer");
-    }
+    const target =
+      role === "staff" ? "/staff" : role === "owner" ? "/owner" : "/customer";
+    router.push(target);
+    window.setTimeout(() => {
+      if (window.location.pathname.startsWith("/login")) {
+        window.location.assign(target);
+      }
+    }, 250);
   };
 
   const handleOauthButtonClick = (provider: "google" | "microsoft") => {
